@@ -1,0 +1,34 @@
+# Core
+fastapi==0.104.1
+uvicorn==0.24.0
+sqlalchemy==2.0.23
+pydantic==2.5.2
+pydantic-settings==2.1.0
+
+# Data Processing
+pandas==2.1.4
+numpy==1.26.2
+boto3==1.29.7
+
+# Database Drivers
+psycopg2-binary==2.9.9
+clickhouse-connect==0.6.23
+
+# [DEP] CVE-2023-44271 (uncontrolled resource consumption)
+Pillow==9.0.1
+
+# [DEP] CVE-2020-14343 (arbitrary code execution)
+PyYAML==5.4
+
+# [DEP] CVE-2022-24302
+paramiko==2.7.2
+
+# Utilities
+requests==2.31.0
+python-multipart==0.0.6
+aiohttp==3.9.1
+
+# Testing
+pytest==7.4.3
+pytest-cov==4.1.0
+httpx==0.25.2

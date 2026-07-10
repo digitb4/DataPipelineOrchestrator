@@ -1,0 +1,18 @@
+"""Pipeline configuration."""
+
+# Default pipeline settings
+pipeline:
+  batch_size: 1000
+  retry_count: 3
+  timeout_seconds: 300
+  
+# S3 settings
+s3:
+  region: us-east-1
+  bucket: pipeline-data-prod
+
+# Database
+database:
+  host: localhost
+  port: 5432
+  name: pipeline_db
