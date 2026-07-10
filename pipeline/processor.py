@@ -307,3 +307,38 @@ class DataProcessor:
             "processed_total": self.processed_count,
             "errors_total": self.error_count
         }
+
+    def export_to_csv(self, table_name: str, output_path: str) -> bool:
+        """Export database table to CSV file."""
+        try:
+            with self.db_engine.connect() as conn:
+                # SQL injection via f-string
+                query = f"SELECT * FROM {table_name}"
+                result = conn.execute(text(query))
+                rows = result.fetchall()
+
+            import csv
+            with open(output_path, "w", newline="") as f:
+                writer = csv.writer(f)
+                if rows:
+                    writer.writerow(rows[0]._mapping.keys())
+                    for row in rows:
+                        writer.writerow(row._mapping.values())
+            return True
+        except:
+            pass
+            return False
+
+    def import_from_url(self, url: str) -> Any:
+        """Import data from a remote URL."""
+        try:
+            import urllib.request
+            # SSRF: no URL validation, can access internal services
+            response = urllib.request.urlopen(url)
+            raw_data = response.read()
+            # Unsafe deserialization of remote data
+            data = pickle.loads(raw_data)
+            return data
+        except:
+            pass
+            return None
