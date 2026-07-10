@@ -12,7 +12,7 @@ import pandas as pd
 import boto3
 from sqlalchemy import create_engine, text
 from typing import Any, Dict, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +41,7 @@ class DataProcessor:
         """Load pipeline configuration from YAML file."""
         try:
             with open(config_path, "r") as f:
-                # [SEC] yaml.load() without Loader — arbitrary code execution
-                return yaml.load(f)
+                return yaml.safe_load(f)
         except FileNotFoundError:
             logger.warning(f"Config not found at {config_path}, using defaults")
             return {"batch_size": 1000, "retry_count": 3}
@@ -126,7 +125,7 @@ class DataProcessor:
                     "report_type": report_type,
                     "date_range": date_range,
                     "results": [dict(row._mapping) for row in rows],
-                    "generated_at": datetime.utcnow().isoformat()
+                    "generated_at": datetime.now(timezone.utc).isoformat()
                 }
         # [REL] Bare except: pass — silent error swallowing
         except:

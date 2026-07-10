@@ -2,6 +2,10 @@
 DataPipelineOrchestrator - FastAPI Routes
 """
 
+import os
+import tempfile
+import uuid
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from typing import Optional
 from pipeline.processor import DataProcessor
@@ -18,18 +22,19 @@ async def upload_data(file: UploadFile = File(...), target_table: Optional[str] 
     # An attacker could upload malicious executables, scripts, or oversized files
     content = await file.read()
 
-    # Save file without any validation
-    import os
-    upload_dir = "/tmp/pipeline_uploads"
-    os.makedirs(upload_dir, exist_ok=True)
-    file_path = os.path.join(upload_dir, file.filename)
+    # Generate a safe filename to prevent path injection attacks
+    safe_filename = str(uuid.uuid4())
+
+    # Use a secure temporary directory instead of a hard-coded public directory
+    upload_dir = tempfile.mkdtemp(prefix="pipeline_uploads_")
+    file_path = os.path.join(upload_dir, safe_filename)
 
     with open(file_path, "wb") as f:
         f.write(content)
 
     return {
         "message": "File uploaded successfully",
-        "filename": file.filename,
+        "filename": safe_filename,
         "size": len(content),
         "target_table": target_table
     }
