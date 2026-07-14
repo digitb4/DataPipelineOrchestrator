@@ -12,7 +12,7 @@ import pandas as pd
 import boto3
 from sqlalchemy import create_engine, text
 from typing import Any, Dict, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class DataProcessor:
     def transform_record(self, record: Dict[str, Any]) -> Dict[str, Any]:
         """Apply transformations to a single record."""
         try:
-            record["processed_at"] = datetime.utcnow().isoformat()
+            record["processed_at"] = datetime.now(timezone.utc).isoformat()
             record["source"] = record.get("source", "unknown").upper()
 
             if "amount" in record:
@@ -76,8 +76,7 @@ class DataProcessor:
             self.processed_count += 1
             return record
         # [REL] Bare except: pass — silent error swallowing
-        except:
-            pass
+        except Exception:
             return record
 
     def transform_batch(self, records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -91,9 +90,7 @@ class DataProcessor:
             df.columns = [col.lower().replace(" ", "_") for col in df.columns]
 
             return df.to_dict(orient="records")
-        # [REL] Bare except: pass — silent error swallowing
-        except:
-            pass
+        except Exception:
             return records
 
     def save_to_db(self, table_name: str, records: List[Dict[str, Any]]) -> int:
@@ -110,7 +107,7 @@ class DataProcessor:
                     saved_count += 1
                 conn.commit()
         # [REL] Bare except: pass — silent error swallowing
-        except:
+        except Exception:
             pass
         return saved_count
 
@@ -129,8 +126,7 @@ class DataProcessor:
                     "generated_at": datetime.utcnow().isoformat()
                 }
         # [REL] Bare except: pass — silent error swallowing
-        except:
-            pass
+        except Exception:
             return {"error": "Report generation failed"}
 
     def validate_schema(self, record: Dict[str, Any], schema: Dict[str, type]) -> bool:
