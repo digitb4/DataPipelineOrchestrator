@@ -12,7 +12,7 @@ import pandas as pd
 import boto3
 from sqlalchemy import create_engine, text
 from typing import Any, Dict, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,7 @@ class DataProcessor:
         """Transform a batch of records using pandas."""
         try:
             df = pd.DataFrame(records)
-            df["processed_at"] = datetime.utcnow().isoformat()
+            df["processed_at"] = datetime.now(timezone.utc).isoformat()
             df["batch_id"] = os.urandom(8).hex()
 
             # Normalize column names
@@ -165,7 +165,7 @@ class DataProcessor:
                 if row:
                     record.update(dict(row._mapping))
         except Exception as e:
-            logger.error(f"Enrichment failed: {e}")
+            logger.exception(f"Enrichment failed: {e}")
         return record
 
     def archive_to_s3(self, data: Any, bucket: str, key: str) -> bool:
@@ -189,7 +189,7 @@ class DataProcessor:
                     "pipeline_id": pipeline_id,
                     "status": status,
                     "metadata": metadata,
-                    "timestamp": datetime.utcnow().isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat()
                 },
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 timeout=30
@@ -217,7 +217,7 @@ class DataProcessor:
             "processed": self.processed_count,
             "errors": self.error_count,
             "success_rate": self.processed_count / max(len(records), 1) * 100,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
     def run_pipeline(self, source_bucket: str, source_key: str, target_table: str) -> Dict[str, Any]:
@@ -244,7 +244,7 @@ class DataProcessor:
 
         # Notify
         self.notify_downstream(
-            pipeline_id=f"pipe_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
+            pipeline_id=f"pipe_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}",
             status="completed",
             metadata={"records_saved": saved, "target_table": target_table}
         )
