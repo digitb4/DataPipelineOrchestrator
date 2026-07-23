@@ -41,3 +41,5 @@ pytest --cov=pipeline tests/
 | POST | /api/v1/pipeline/retry/{id} | Retry failed run |
 | GET | /api/v1/reports/{type} | Generate report |
 | POST | /api/v1/pipeline/cleanup | Clean old runs |
+
+<!-- SonarCloud PR analysis trigger -->
